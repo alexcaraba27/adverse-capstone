@@ -149,16 +149,7 @@ def apply_correction(session: Session, record_id: str, req: CorrectionRequest) -
     _require_record(session, record_id)
     if is_voided(session, record_id):
         raise RecordVoided(record_id)
-    correction = Correction(
-        record_id=record_id,
-        job_role=req.job_role,
-        ai_tool=req.ai_tool,
-        decision=req.decision,
-        decision_date=req.decision_date,
-        reviewer_name=req.reviewer_name,
-        reason=req.reason,
-        actor_name=req.actor_name,
-    )
+    correction = Correction(record_id=record_id, **req.model_dump())
     session.add(correction)
     session.commit()
     return _reload_detail(session, record_id)
