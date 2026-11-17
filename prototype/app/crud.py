@@ -139,6 +139,12 @@ def _require_record(session: Session, record_id: str) -> HiringDecision:
     return record
 
 
+def _reload_detail(session: Session, record_id: str) -> RecordDetail:
+    detail = get_record_detail(session, record_id)
+    assert detail is not None
+    return detail
+
+
 def apply_correction(session: Session, record_id: str, req: CorrectionRequest) -> RecordDetail:
     _require_record(session, record_id)
     if is_voided(session, record_id):
@@ -155,9 +161,7 @@ def apply_correction(session: Session, record_id: str, req: CorrectionRequest) -
     )
     session.add(correction)
     session.commit()
-    detail = get_record_detail(session, record_id)
-    assert detail is not None
-    return detail
+    return _reload_detail(session, record_id)
 
 
 def apply_void(session: Session, record_id: str, req: VoidRequest) -> RecordDetail:
@@ -167,6 +171,4 @@ def apply_void(session: Session, record_id: str, req: VoidRequest) -> RecordDeta
     void = Void(record_id=record_id, reason=req.reason, actor_name=req.actor_name)
     session.add(void)
     session.commit()
-    detail = get_record_detail(session, record_id)
-    assert detail is not None
-    return detail
+    return _reload_detail(session, record_id)
