@@ -132,10 +132,15 @@ class AlreadyVoided(Exception):
     pass
 
 
-def apply_correction(session: Session, record_id: str, req: CorrectionRequest) -> RecordDetail:
+def _require_record(session: Session, record_id: str) -> HiringDecision:
     record = session.get(HiringDecision, record_id)
     if record is None:
         raise RecordNotFound(record_id)
+    return record
+
+
+def apply_correction(session: Session, record_id: str, req: CorrectionRequest) -> RecordDetail:
+    _require_record(session, record_id)
     if is_voided(session, record_id):
         raise RecordVoided(record_id)
     correction = Correction(
@@ -156,9 +161,7 @@ def apply_correction(session: Session, record_id: str, req: CorrectionRequest) -
 
 
 def apply_void(session: Session, record_id: str, req: VoidRequest) -> RecordDetail:
-    record = session.get(HiringDecision, record_id)
-    if record is None:
-        raise RecordNotFound(record_id)
+    _require_record(session, record_id)
     if is_voided(session, record_id):
         raise AlreadyVoided(record_id)
     void = Void(record_id=record_id, reason=req.reason, actor_name=req.actor_name)
