@@ -130,6 +130,21 @@ The MVP is the set of **Must** stories below (Stories 1, 2, and 3). Together the
 
 ---
 
+### Story 9 — Correct or void a decision record without erasing the original
+**As an** in-house employment lawyer,
+**I want** mistakes in a decision record to be fixed by adding a correction or a void entry, never by overwriting the record,
+**so that** the record's full history survives as evidence.
+
+**Acceptance criteria:**
+- Creating a record requires a candidate identifier, job role, AI tool, decision (advance, reject, or hold), decision date, and reviewer name; a request missing any of these, or containing an unrecognized field, is rejected.
+- A correction must include a written reason and the name of the person making it; afterward the record shows the corrected current values while the original values remain unchanged and retrievable.
+- Every correction is kept in the record's history, in order, with its reason, author, and timestamp; no part of a record or its history can be deleted through the API.
+- A voided record keeps its original values and history, is marked as voided with the reason and author, and rejects any further corrections or a second void.
+
+**Priority:** Must *(built in prototype)*
+
+---
+
 ## Summary
 
 | # | Story | Priority | MVP |
@@ -142,3 +157,4 @@ The MVP is the set of **Must** stories below (Stories 1, 2, and 3). Together the
 | 6 | Search and filter decision records | Should | |
 | 7 | Alert on vendor model or settings change | Could | |
 | 8 | Candidate attaches a dispute to their record | Could | |
+| 9 | Correct or void a record without erasing the original | Must | ✓ (built in prototype) |
