@@ -20,7 +20,52 @@ IST 300 capstone by Alex Caraballo. Product docs are in [`docs/`](docs/): PRD (`
 | Python packages | installed by `pip install -r requirements.txt`: `cryptography>=42` (tested with 50.0.2) and `pytest>=8` (tested with 9.2.0) |
 
 No database server, Node.js or other services are needed. The app uses SQLite, which is built into Python.
+## Quick start (read this first)
 
+**You need Python 3.12.** Check with `python3 --version` (Mac) or `python --version` (Windows).
+If you have a different version: `pip install uv`, then `uv python install 3.12`,
+and use `uv venv --python 3.12 .venv` instead of the venv line below.
+
+This app runs on your own computer. You don't deploy it anywhere.
+
+### Mac (Terminal)
+```
+git clone https://github.com/alexcaraba27/adverse-capstone.git
+cd adverse-capstone
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+export PYTHONPATH=src
+cp .env.example .env
+python -m adverse.keygen
+```
+Open `.env` and replace the whole `ADVERSE_SIGNING_KEY=...` line with the line keygen printed. Then:
+```
+python -m adverse.seed
+python -m adverse.server
+```
+
+### Windows (PowerShell)
+```
+git clone https://github.com/alexcaraba27/adverse-capstone.git
+cd adverse-capstone
+py -3.12 -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+$env:PYTHONPATH="src"
+copy .env.example .env
+python -m adverse.keygen
+notepad .env
+python -m adverse.seed
+python -m adverse.server
+```
+If activate says scripts are disabled, run `Set-ExecutionPolicy -Scope Process Bypass` first.
+
+### What working looks like
+- http://localhost:8000 shows a mostly blank page that says "Adverse". **That's normal.**
+- To see a real record, open http://localhost:8000/records/3/view?token=lawyer-demo-token
+  You should see "Decision record #3", "Seal: Verified" and an access log.
+- Tests: with the venv active, run `pytest` from the repo root.
 ## Run it
 
 ```bash
