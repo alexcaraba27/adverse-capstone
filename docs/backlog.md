@@ -43,3 +43,18 @@ Full acceptance criteria live in `docs/02-prd.md` §6. This file tracks priority
 | Story 6: Search and filter records | Not in the PRD's v1 scope; removed here so the backlog matches the PRD |
 | Story 7: Alert on vendor model change | Not in the PRD's v1 scope; S6 history comes first |
 | Story 9: Correct or void a record | Conflicts with S2 ("No user can create, edit, or delete a record by hand"): its first AC creates records by hand |
+
+---
+
+## Build status (final, Dec 11)
+
+| ID | Status | Evidence |
+|---|---|---|
+| S1 | Done | `tests/test_s1_view_record.py`; record page at `/records/{id}/view` |
+| S2 | Done | `tests/test_s2_capture.py`; capture proxy at `/capture/vireo`, late seal from the retry buffer |
+| S3 | Done | `tests/test_s3_verify.py`; `/verify/{id}` + `python -m adverse.verify_cli` |
+| S4 | Done | `tests/test_s4_access_log.py`; log written before the record is shown, append-only triggers |
+| S5 | Partial | The access rule for outside-counsel grants and their expiry is built and tested. There's no UI to create or remove grants, and granting isn't logged yet |
+| S6 | Not built | Should story outside the MVP slice |
+| S7 | Not built | No PDF export. `/verify/{id}` returns a JSON bundle with the seal and verification data |
+| Story 9 | Cut from final build | Built and tested on `feat/crud-prototype` (Nov 16, D11). Not carried into the CP-M4 rebuild (see Won't, and decision 002) |
