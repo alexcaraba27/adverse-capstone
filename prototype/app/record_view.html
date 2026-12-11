@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adverse · Decision record</title>
+<style>
+  :root { --navy: #000E54; --orange: #F76900; --gray: #6B7280; --rule: #E3E5EC; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--navy); font-family: Arial, Helvetica, sans-serif; font-size: 20px; line-height: 1.45; }
+  .page { max-width: 1120px; margin: 0 auto; padding: 48px 64px 32px; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 4px solid var(--orange); padding-bottom: 18px; }
+  .brand { font-size: 40px; font-weight: 700; letter-spacing: -0.5px; }
+  .brand span { display: block; font-size: 18px; font-weight: 400; color: var(--gray); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+  .actions { display: flex; align-items: center; gap: 16px; }
+  .pill { font-size: 15px; color: var(--gray); background: #F1F2F5; border: 1px solid var(--rule); border-radius: 999px; padding: 6px 14px; }
+  .btn { font: inherit; font-size: 18px; font-weight: 700; color: #fff; background: var(--navy); border: 0; border-radius: 6px; padding: 14px 24px; cursor: default; }
+  .meta { display: flex; gap: 40px; margin: 26px 0 8px; font-size: 16px; color: var(--gray); }
+  .meta b { color: var(--navy); font-weight: 700; }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; margin: 18px 0 0; }
+  .field { border-bottom: 1px solid var(--rule); padding: 18px 0; }
+  dt { font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--orange); margin-bottom: 6px; }
+  dd { margin: 0; font-size: 26px; }
+  h2 { font-size: 16px; letter-spacing: 1.5px; text-transform: uppercase; margin: 40px 0 10px; }
+  ol.history { list-style: none; margin: 0; padding: 0; }
+  ol.history li { border-left: 4px solid var(--orange); padding: 12px 0 12px 20px; margin-bottom: 12px; background: #FAFAFC; }
+  .when { font-size: 15px; color: var(--gray); }
+  .change { font-size: 20px; margin: 4px 0; }
+  .reason { font-size: 18px; }
+  .void { margin-top: 24px; padding: 14px 18px; border: 2px solid var(--navy); font-weight: 700; }
+  footer { margin-top: 40px; font-size: 13px; color: var(--gray); }
+  .error { color: var(--orange); font-size: 22px; margin-top: 32px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="brand">Adverse<span>Decision record</span></div>
+    <div class="actions">
+      <span class="pill">Sealing: coming next</span>
+      <button class="btn" type="button">Export defense file</button>
+    </div>
+  </header>
+  <main id="root"></main>
+  <footer>Prototype · demo data</footer>
+</div>
+<script>
+const LABELS = { job_role: "Role", ai_tool: "AI screening tool", decision: "Reviewer's decision",
+                 decision_date: "Decision date", reviewer_name: "Reviewed by" };
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const fmtTs = iso => new Date(iso.endsWith("Z") || iso.includes("+") ? iso : iso + "Z")
+  .toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }) + " UTC";
+const fmtDate = d => new Date(d + "T00:00:00Z").toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" });
+const fmtVal = (k, v) => k === "decision" ? cap(v) : k === "decision_date" ? fmtDate(v) : v;
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+async function render() {
+  const root = document.getElementById("root");
+  const id = location.pathname.split("/").pop();
+  const res = await fetch("/records/" + encodeURIComponent(id));
+  if (!res.ok) { root.append(el("p", "error", "Record not found.")); return; }
+  const r = await res.json();
+  const c = r.current;
+
+  const meta = el("div", "meta");
+  meta.innerHTML = "<span>Record ID <b></b></span><span>Recorded <b></b></span>";
+  meta.querySelectorAll("b")[0].textContent = r.id;
+  meta.querySelectorAll("b")[1].textContent = fmtTs(r.created_at);
+  root.append(meta);
+
+  const dl = el("dl");
+  const fields = [["Applicant ID", r.candidate_id], ["Role", c.job_role],
+    ["AI screening tool", c.ai_tool], ["Reviewed by", c.reviewer_name],
+    ["Reviewer's decision", cap(c.decision)], ["Decision date", fmtDate(c.decision_date)]];
+  for (const [k, v] of fields) {
+    const f = el("div", "field"); f.append(el("dt", null, k), el("dd", null, v)); dl.append(f);
+  }
+  root.append(dl);
+
+  if (r.corrections.length) {
+    root.append(el("h2", null, "Correction history"));
+    const ol = el("ol", "history");
+    for (const corr of r.corrections) {
+      const li = el("li");
+      li.append(el("div", "when", fmtTs(corr.created_at) + " · by " + corr.actor_name));
+      const changes = Object.keys(LABELS).filter(k => corr[k] != null)
+        .map(k => LABELS[k] + " → " + fmtVal(k, corr[k])).join("; ");
+      li.append(el("div", "change", changes));
+      li.append(el("div", "reason", "Reason: " + corr.reason));
+      ol.append(li);
+    }
+    root.append(ol);
+  }
+
+  if (r.voided && r.void) {
+    root.append(el("div", "void", "Voided " + fmtTs(r.void.created_at) + " by " + r.void.actor_name + ": " + r.void.reason));
+  }
+}
+render();
+</script>
+</body>
+</html>

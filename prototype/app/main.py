@@ -1,7 +1,9 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Response
+from fastapi.responses import HTMLResponse
 from sqlmodel import Session
 
 from app import crud
@@ -48,6 +50,15 @@ def get_record(record_id: str, session: Session = Depends(get_session)) -> Recor
     if detail is None:
         raise HTTPException(status_code=404, detail="record not found")
     return detail
+
+
+_VIEW_HTML = Path(__file__).with_name("record_view.html")
+
+
+@app.get("/view/{record_id}", response_class=HTMLResponse, include_in_schema=False)
+def view_record(record_id: str) -> HTMLResponse:
+    # Read-only page; it fetches GET /records/{record_id} client-side.
+    return HTMLResponse(_VIEW_HTML.read_text(encoding="utf-8"))
 
 
 @app.patch("/records/{record_id}", response_model=RecordDetail)
